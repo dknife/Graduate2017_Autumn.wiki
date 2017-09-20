@@ -80,7 +80,8 @@
 <a href="https://github.com/dknife/publishedPapers/raw/master/BA1999KCGS_StableCloth.pdf">비정형 물체의 실시간 애니메이션을 위한 안정적 질량-스프링 모델</a>, 한국컴퓨터그래픽스학회논문지, 5(1):27-33, 한국컴퓨터 그래픽스학회, 1999.6.
 
 
-###학위논문
+### 학위논문
+
 <strong>강영민</strong>. 
 <a href="https://github.com/dknife/publishedPapers/raw/master/THESIS_PHD_2003.pdf">Real-time Cloth Animation with Physical Plausibility and Numerical Stability</a>부산대학교, 2003.2.
 
