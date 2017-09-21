@@ -26,6 +26,10 @@
 
 [[2-2 스프링과 간단한 댐핑|201702GraduateEx0202]]
 
+###  실습 3
+
+[[3-1 천 모양 객체|201702GraduateEx0301]]
+
 ### 강의 노트 (옷감 시뮬레이션 관련 강영민 교수 논문)
 
 [To Home](https://github.com/dknife/dknife.github.io/wiki)
