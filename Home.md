@@ -32,6 +32,10 @@
 
 [[3-1 천 모양 객체와 단순 댐핑|201702GraduateEx0301]]
 
+###  실습 4
+
+[[4-1 Midpoint|201702GraduateEx0401]]
+
 ### 강의 노트 (옷감 시뮬레이션 관련 강영민 교수 논문)
 
 [To Home](https://github.com/dknife/dknife.github.io/wiki)
