@@ -38,6 +38,8 @@
 
 [[4-2 Euler_Mid_RungeKutta4|201702GraduateEx0402]]
 
+[[4-3 exp and sine with Taylor series|201702GraduateEx0403]]
+
 ### 강의 노트 (옷감 시뮬레이션 관련 강영민 교수 논문)
 
 [To Home](https://github.com/dknife/dknife.github.io/wiki)
