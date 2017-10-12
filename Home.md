@@ -36,6 +36,8 @@
 
 [[4-1 Midpoint|201702GraduateEx0401]]
 
+[[4-2 Euler_Mid_RungeKutta4|201702GraduateEx0402]]
+
 ### 강의 노트 (옷감 시뮬레이션 관련 강영민 교수 논문)
 
 [To Home](https://github.com/dknife/dknife.github.io/wiki)
