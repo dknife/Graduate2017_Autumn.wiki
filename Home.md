@@ -40,6 +40,11 @@
 
 [[4-3 exp and sine with Taylor series|201702GraduateEx0403]]
 
+### 실습 5
+
+[[5-1 Basic for Naive Linear System Solver|201702GraduateEx0501]]
+ 
+
 ### 강의 노트 (옷감 시뮬레이션 관련 강영민 교수 논문)
 
 [To Home](https://github.com/dknife/dknife.github.io/wiki)
