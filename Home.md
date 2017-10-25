@@ -102,7 +102,7 @@
 ### 학위논문
 
 <strong>강영민</strong>. 
-<a href="https://github.com/dknife/publishedPapers/raw/master/THESIS_PHD_2003.pdf">Real-time Cloth Animation with Physical Plausibility and Numerical Stability</a>부산대학교, 2003.2.
+<a href="https://github.com/dknife/publishedPapers/raw/master/THESIS_PHD_2003.pdf">Real-time Cloth Animation with Physical Plausibility and Numerical Stability</a>, 부산대학교, 2003.2.
 
 
 
