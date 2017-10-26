@@ -46,6 +46,8 @@
 
 ### 실습 5
 
+[[5-0 Linear System|201702GraduateEx0500]]
+
 [[5-1 Basic for Naive Linear System Solver|201702GraduateEx0501]]
  
 
