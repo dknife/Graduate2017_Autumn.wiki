@@ -40,6 +40,8 @@
 
 [[4-3 exp and sine with Taylor series|201702GraduateEx0403]]
 
+<a href="https://github.com/dknife/Graduate2017_Autumn/blob/master/implicitMethod.jpg">Implicit Method Basics</a>
+
 ### 실습 5
 
 [[5-1 Basic for Naive Linear System Solver|201702GraduateEx0501]]
