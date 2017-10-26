@@ -40,6 +40,8 @@
 
 [[4-3 exp and sine with Taylor series|201702GraduateEx0403]]
 
+### Note 1: Implicit Method
+
 <a href="https://github.com/dknife/Graduate2017_Autumn/blob/master/implicitMethod.jpg">Implicit Method Basics</a>
 
 ### 실습 5
