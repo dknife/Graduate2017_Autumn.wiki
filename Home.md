@@ -51,6 +51,10 @@
 [[5-1 Basic for Naive Linear System Solver|201702GraduateEx0501]]
  
 
+### 실습 6
+
+[[6-0 Ill-conditioned matrix inversion|201702GraduateEx0600]]
+
 ### 강의 노트 (옷감 시뮬레이션 관련 강영민 교수 논문)
 
 [To Home](https://github.com/dknife/dknife.github.io/wiki)
