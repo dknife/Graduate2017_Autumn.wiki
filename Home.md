@@ -60,6 +60,8 @@
 
 [[7-1  Implicit Method Start|201702GraudateEx0701]]
 
+[[7-2  Implicit Method Start - Explicit Euler with Matrix Operation|201702GraudateEx0702]]
+
 ### 강의 노트 (옷감 시뮬레이션 관련 강영민 교수 논문)
 
 [To Home](https://github.com/dknife/dknife.github.io/wiki)
