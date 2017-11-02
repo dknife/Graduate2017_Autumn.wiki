@@ -58,9 +58,9 @@
 
 ### 실습 7
 
-[[7-1  Implicit Method Start|201702GraudateEx0701]]
+[[7-1  Per-Particle Update Code|201702GraudateEx0701]]
 
-[[7-2  Implicit Method Start - Explicit Euler with Matrix Operation|201702GraudateEx0702]]
+[[7-2  Explicit Euler with Matrix Operation|201702GraudateEx0702]]
 
 [[7-3  Implicit Method|201702GraudateEx0703]]
 
