@@ -66,6 +66,9 @@
 
 [[7-4  Implicit Method with arbitrary mesh|201702GraudateEx0704]]
 
+### 실습 8
+
+[[8-1 Explicit but Stable|2017GraduateEx0801]]
 
 
 ### 강의 노트 (옷감 시뮬레이션 관련 강영민 교수 논문)
