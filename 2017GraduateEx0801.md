@@ -9,20 +9,20 @@ import Cloth
 import MatrixVector as MV
 import math
 
-nW = 15
-nH = 15
-clothWidth = 3
-clothHeight = 3
+nW =10
+nH = 10
+clothWidth = 10
+clothHeight = 10
 
 
 Verts, Springs, L0 = Cloth.create(nW, nH, clothWidth, clothHeight)
 
 Vel = np.zeros(shape=(len(Verts),3), dtype = np.float64)
 Force = np.zeros(shape=(len(Verts),3), dtype = np.float64)
-Mass = [1.0 for x in range(len(Verts))]
+Mass = [10.0 for x in range(len(Verts))]
 gravity = np.array([0, -9.8, 0])
-K = 5000.0
-damp = 2.0
+K = 50000.0
+damp = 1.0
 dt = 0.01
 
 
@@ -97,8 +97,8 @@ def Integrate(locs, springs, force, vel, h) :
 
         phi_ij = coeff * Et * (
         st * (Eh * (alpha * ch - omega * sh) - alpha) + ct * (Eh * (alpha * sh + omega * ch) - omega))
-        phi[i] += (phi_ij * mj / (mi+mj)) * xjiHat
-        phi[j] -= (phi_ij * mi / (mi+mj)) * xjiHat
+        phi[i] += (phi_ij / 2) * xjiHat
+        phi[j] -= (phi_ij / 2) * xjiHat
 
     for i in range(0, len(locs)):
         vel[i] = vel[i] + phi[i]/Mass[i] + force[i]*h/Mass[i]
@@ -112,7 +112,7 @@ def Integrate(locs, springs, force, vel, h) :
 def moveImplicit():
     global Verts, Springs, Vel, Force, Mass, K, damp, L0, dt, gravity
     # Force Initialization
-    Force = computeForces(Springs, Verts)
+    #Force = computeForces(Springs, Verts)
     Integrate(Verts, Springs, Force, Vel, dt)
     glutPostRedisplay()  ## Hey! Draw Function! Draw!
 
