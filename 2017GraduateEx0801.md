@@ -9,21 +9,21 @@ import Cloth
 import MatrixVector as MV
 import math
 
-nW =10
-nH = 10
-clothWidth = 10
-clothHeight = 10
+nW = 15
+nH = 15
+clothWidth = 3
+clothHeight = 3
 
 
 Verts, Springs, L0 = Cloth.create(nW, nH, clothWidth, clothHeight)
 
 Vel = np.zeros(shape=(len(Verts),3), dtype = np.float64)
 Force = np.zeros(shape=(len(Verts),3), dtype = np.float64)
-Mass = [10.0 for x in range(len(Verts))]
+Mass = [1.0 for x in range(len(Verts))]
 gravity = np.array([0, -9.8, 0])
-K = 50000.0
+K = 500000.0
 damp = 1.0
-dt = 0.01
+dt = 0.0011
 
 
 
@@ -41,6 +41,19 @@ def computeForces(springs, verts) :
         force[idx1] = force[idx1] - F
     return force
 
+
+def Euler(locs, springs, force, vel, h) :
+    global L0, Mass, gravity, K, nW, damp
+
+    for i in range(0, len(locs)) :
+        force[i] += gravity*Mass[i]
+
+    for i in range(0, len(locs)):
+        vel[i] = vel[i] + force[i]*h/Mass[i]
+        if i is not 0 and i is not nW-1:
+            locs[i] = locs[i] + vel[i] * h
+        else :
+            vel[i] = np.zeros(shape=(3,))
 
 def Integrate(locs, springs, force, vel, h) :
     global L0, Mass, gravity, K, nW, damp
@@ -66,7 +79,7 @@ def Integrate(locs, springs, force, vel, h) :
         else:
             dldt = 0.0
 
-        omega = math.sqrt(K/M) * math.sqrt(1.0 - damp**2.0/(2.0*K*M))
+        omega = math.sqrt(K/M) * math.sqrt(1.0 - damp**2.0/(4.0*K*M))
         alpha = damp/ (2.0*M)
 
         A = np.sqrt(d**2.0 + (dldt**2.0) * (mi * mj) / (K * (mi + mj)))
@@ -97,9 +110,10 @@ def Integrate(locs, springs, force, vel, h) :
 
         phi_ij = coeff * Et * (
         st * (Eh * (alpha * ch - omega * sh) - alpha) + ct * (Eh * (alpha * sh + omega * ch) - omega))
-        phi[i] += (phi_ij / 2) * xjiHat
-        phi[j] -= (phi_ij / 2) * xjiHat
+        phi[i] += (phi_ij * mj / (mi+mj)) * xjiHat
+        phi[j] -= (phi_ij * mi / (mi+mj)) * xjiHat
 
+    h = 2.0*3.141592 / omega
     for i in range(0, len(locs)):
         vel[i] = vel[i] + phi[i]/Mass[i] + force[i]*h/Mass[i]
         if i is not 0 and i is not nW-1:
@@ -113,6 +127,7 @@ def moveImplicit():
     global Verts, Springs, Vel, Force, Mass, K, damp, L0, dt, gravity
     # Force Initialization
     #Force = computeForces(Springs, Verts)
+    #Euler(Verts, Springs, Force, Vel, dt)
     Integrate(Verts, Springs, Force, Vel, dt)
     glutPostRedisplay()  ## Hey! Draw Function! Draw!
 
