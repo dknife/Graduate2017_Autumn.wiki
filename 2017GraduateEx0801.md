@@ -19,7 +19,7 @@ Verts, Springs, L0 = Cloth.create(nW, nH, clothWidth, clothHeight)
 
 Vel = np.zeros(shape=(len(Verts),3), dtype = np.float64)
 Force = np.zeros(shape=(len(Verts),3), dtype = np.float64)
-Mass = [10.0 for x in range(len(Verts))]
+Mass = [1.0 for x in range(len(Verts))]
 gravity = np.array([0, -9.8, 0])
 K = 5000.0
 damp = 2.0
@@ -46,7 +46,7 @@ def Integrate(locs, springs, force, vel, h) :
     global L0, Mass, gravity, K, nW, damp
 
     for i in range(0, len(locs)) :
-        force[i] = force[i] + gravity
+        force[i] = gravity*Mass[i]
 
     phi  = np.zeros(shape=(len(locs), 3))
 
@@ -66,11 +66,10 @@ def Integrate(locs, springs, force, vel, h) :
         else:
             dldt = 0.0
 
-        omega = math.sqrt(K/M) * math.sqrt(1.0 - damp*damp/(2.0*K*M))
-        xi = damp / (2.0 * math.sqrt(K*M))
+        omega = math.sqrt(K/M) * math.sqrt(1.0 - damp**2.0/(2.0*K*M))
         alpha = damp/ (2.0*M)
 
-        A = np.sqrt(d * d + dldt * dldt * (mi * mj) / (K * (mi + mj)))
+        A = np.sqrt(d**2.0 + (dldt**2.0) * (mi * mj) / (K * (mi + mj)))
 
         dDA = 0.0
         arcsine = 0.0
@@ -88,9 +87,9 @@ def Integrate(locs, springs, force, vel, h) :
         T0 = arcsine / omega
         T1 = T0 + h
 
-        Et = np.exp(-alpha * T0) /  (omega * omega + alpha * alpha)
-        Eh = np.exp(-alpha * h ) /  (omega * omega + alpha * alpha)
-        coeff = - A * K / ((omega))
+        Et = np.exp(-alpha * T0)
+        Eh = np.exp(-alpha * h )
+        coeff = -  A * K  /  (omega**2.0 + alpha**2.0)
         st = np.sin(omega * T0)
         ct = np.cos(omega * T0)
         sh = np.sin(omega * h)
