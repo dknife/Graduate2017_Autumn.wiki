@@ -11,19 +11,19 @@ import math
 
 nW = 15
 nH = 15
-clothWidth = 3
-clothHeight = 3
+clothWidth = 10
+clothHeight = 10
 
 
 Verts, Springs, L0 = Cloth.create(nW, nH, clothWidth, clothHeight)
 
 Vel = np.zeros(shape=(len(Verts),3), dtype = np.float64)
 Force = np.zeros(shape=(len(Verts),3), dtype = np.float64)
-Mass = [1.0 for x in range(len(Verts))]
+Mass = [2.0 for x in range(len(Verts))]
 gravity = np.array([0, -9.8, 0])
-K = 500000.0
+K = 50000.0
 damp = 1.0
-dt = 0.0011
+dt = 0.005
 
 
 
@@ -110,10 +110,9 @@ def Integrate(locs, springs, force, vel, h) :
 
         phi_ij = coeff * Et * (
         st * (Eh * (alpha * ch - omega * sh) - alpha) + ct * (Eh * (alpha * sh + omega * ch) - omega))
-        phi[i] += (phi_ij * mj / (mi+mj)) * xjiHat
-        phi[j] -= (phi_ij * mi / (mi+mj)) * xjiHat
+        phi[i] += (phi_ij*mj/(mi+mj)) * xjiHat
+        phi[j] -= (phi_ij*mi/(mi+mj)) * xjiHat
 
-    h = 2.0*3.141592 / omega
     for i in range(0, len(locs)):
         vel[i] = vel[i] + phi[i]/Mass[i] + force[i]*h/Mass[i]
         if i is not 0 and i is not nW-1:
@@ -165,5 +164,4 @@ glutDisplayFunc(draw)
 glutIdleFunc(moveImplicit)
 glutMainLoop()
 
-# End of program
-```
+# End of program```
