@@ -70,6 +70,9 @@
 
 [[8-1 Explicit but Stable|2017GraduateEx0801]]
 
+### 실습 9
+
+[[9-1 Hybrid : approx. implicit and explicit|2017GraduateEx0901]]
 
 ### 강의 노트 (옷감 시뮬레이션 관련 강영민 교수 논문)
 
