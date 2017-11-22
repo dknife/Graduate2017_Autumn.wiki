@@ -8,23 +8,28 @@ import Cloth
 import MatrixVector as MV
 import math
 
-nW = 10
-nH = 10
-clothWidth = 5
-clothHeight = 5
+nW = 5
+nH = 5
+clothWidth = 10
+clothHeight = 10
 
 
 Verts, Springs, L0 = Cloth.create(nW, nH, clothWidth, clothHeight)
 
 Vel = np.zeros(shape=(len(Verts),3), dtype = np.float64)
 Force = np.zeros(shape=(len(Verts),3), dtype = np.float64)
-Mass = [1.0 for x in range(len(Verts))]
+Mass = [10.0 for x in range(len(Verts))]
 gravity = np.array([0, -9.8, 0])
-K = 150000.0
-damp = 0.2
+K = 5000000.0
+damp = 0.1
 dt = 0.01
 
-
+def flatten(x) :
+    flattenArray = []
+    for lists in x :
+        for elements in lists :
+            flattenArray.append(elements)
+    return flattenArray
 
 def computeForces(springs, verts) :
     global Vel, K
@@ -43,6 +48,95 @@ def computeForces(springs, verts) :
         force[i] = force[i] + gravity*Mass[i]
     return force
 
+
+def IntegrateJacobiIteration(locs, springs, force, vel, h) :
+    global L0, Mass, gravity, K, nW
+
+    Mii  = np.zeros(shape=(len(locs), 3, 3))
+    Jxii = np.zeros(shape=(len(locs), 3, 3))
+    Jvii = np.zeros(shape=(len(locs), 3, 3))
+    Jxij = np.zeros(shape=(len(springs), 3, 3))
+    Jvij = np.zeros(shape=(len(springs), 3, 3))
+
+    for i in range(0, len(locs)) :
+        Mii[i] = Mass[i] * np.identity(3)
+
+    for s in range(0, len(springs)) :
+        i,j = springs[s][0], springs[s][1]
+        xji = locs[j]-locs[i]
+        lt  = np.linalg.norm(xji)
+        Jxij[s] = K*(((lt-L0[s])/lt)*np.identity(3) + (L0[s]/(lt**3.0))*np.outer(xji, xji))
+        Jvij[s] = damp*np.identity(3)
+        Jxii[i], Jxii[j] = Jxii[i] - Jxij[s], Jxii[j] - Jxij[s]
+        Jvii[i], Jvii[j] = Jvii[i] - Jvij[s], Jvii[j] - Jvij[s]
+
+    b = np.zeros(shape=(len(locs), 3), dtype = np.float64)
+    deltaV = np.zeros(shape=(len(locs), 3), dtype=np.float64)
+    for i in range(len(locs)) :
+        b[i] = force[i]*h + h*h*Jxii[i].dot(vel[i])
+    for s in range(len(springs)) :
+        i,j = springs[s][0], springs[s][1]
+        b[i] = b[i] + h * h * Jxij[s].dot(vel[j])
+        b[j] = b[j] + h * h * Jxij[s].dot(vel[i])
+
+
+    Minv = np.zeros(shape=(len(locs), 3, 3))
+    for i in range(len(locs)) :
+        Minv[i] = np.linalg.inv(Mii[i] - h * h * Jxii[i] - h * Jvii[i])
+        #deltaV[i] = Minv[i].dot(b[i])
+        if i is not 0 and i is not nW - 1:
+            deltaV[i] = Minv[i].dot(b[i])
+        else:
+            deltaV[i] = np.zeros(shape=(3,))
+
+    for iter in range(1) :
+        for s in range(len(springs)):
+            i, j = springs[s][0], springs[s][1]
+            OffDiag = -h*h * Jxij[s] - h*Jvij[s]
+            b[i] -= OffDiag.dot(deltaV[j])
+            b[j] -= OffDiag.dot(deltaV[i])
+        for i in range(len(locs)):
+            if i is not 0 and i is not nW-1 :
+                deltaV[i] = Minv[i].dot(b[i])
+            else :
+                deltaV[i] = np.zeros(shape=(3,))
+
+
+    return flatten(deltaV)
+
+
+def IntegrateImplicit(locs, springs, force, vel, h) :
+    global L0, Mass, gravity, K, nW
+    longF = MV.convertLongVector(force)
+    bigM = np.zeros(shape=(len(locs) * 3, len(locs) * 3))
+    Jx   = np.zeros(shape=(len(locs) * 3, len(locs) * 3))
+    Jv   = np.zeros(shape=(len(locs) * 3, len(locs) * 3))
+    for i in range(0, len(locs)) :
+        MV.set33SubMatrix(bigM, i, i, Mass[i] * np.identity(3))
+
+    Jxii = np.zeros(shape=(len(locs), 3, 3))
+    Jvii = np.zeros(shape=(len(locs), 3, 3))
+
+    for spring in range(0, len(springs)) :
+        i,j = springs[spring][0], springs[spring][1]
+        xji = locs[j]-locs[i]
+        lt  = np.linalg.norm(xji)
+        Jxij = K*(((lt-L0[spring])/lt)*np.identity(3) + (L0[spring]/(lt**3.0))*np.outer(xji, xji))
+        Jvij = damp*np.identity(3)
+        Jxii[i], Jxii[j] = Jxii[i] - Jxij, Jxii[j] - Jxij
+        Jvii[i], Jvii[j] = Jvii[i] - Jvij, Jvii[j] - Jvij
+        MV.set33SubMatrixSymetric(Jx, i, j, Jxij)
+        MV.set33SubMatrixSymetric(Jv, i, j, Jvij)
+
+    for i in range(0, len(locs)):
+        MV.set33SubMatrix(Jx, i, i, Jxii[i])
+        MV.set33SubMatrix(Jv, i, i, Jvii[i])
+
+    bigM = bigM - h*h*Jx - h*Jv
+    bigMinv = np.linalg.inv(bigM)
+    longV = MV.convertLongVector(vel)
+    deltaV = bigMinv.dot(longF*h + (h**2)*Jx.dot(longV))
+    return deltaV
 
 def compute_Int_f_dt(locs, springs, vel, h) :
     global L0, Mass, gravity, K, nW, damp
@@ -96,24 +190,22 @@ def compute_Int_f_dt(locs, springs, vel, h) :
 
         phi_ij = coeff * Et * (
         st * (Eh * (alpha * ch - omega * sh) - alpha) + ct * (Eh * (alpha * sh + omega * ch) - omega))
-        phi[i] += (phi_ij*mj/(2.0*(mi+mj))) * xjiHat
-        phi[j] -= (phi_ij*mi/(2.0*(mi+mj))) * xjiHat
+        phi_ij = phi_ij / M
+        phi[i] += (phi_ij*mj/((mi+mj))) * xjiHat
+        phi[j] -= (phi_ij*mi/((mi+mj))) * xjiHat
 
     for i in range(len(locs)) :
-        phi[i] += h*gravity/Mass[i]
+        phi[i] += h*gravity
 
     return phi
 
-def Integrate(locs, springs, force, vel, h) :
+def IntegrateHybrid(locs, springs, force, vel, h) :
     global L0, Mass, gravity, K, nW, damp
-
-
 
     Mii  = np.zeros(shape=(len(locs), 3, 3))
     Jxii = np.zeros(shape=(len(locs), 3, 3))
-    Jvii = np.zeros(shape=(len(locs), 3, 3))
     Jxij = np.zeros(shape=(len(springs), 3, 3))
-    Jvij = np.zeros(shape=(len(springs), 3, 3))
+
 
     for i in range(0, len(locs)) :
         Mii[i] = Mass[i] * np.identity(3)
@@ -123,9 +215,8 @@ def Integrate(locs, springs, force, vel, h) :
         xji = locs[j]-locs[i]
         lt  = np.linalg.norm(xji)
         Jxij[s] = K*(((lt-L0[s])/lt)*np.identity(3) + (L0[s]/(lt**3.0))*np.outer(xji, xji))
-        Jvij[s] = damp*np.identity(3)
         Jxii[i], Jxii[j] = Jxii[i] - Jxij[s], Jxii[j] - Jxij[s]
-        Jvii[i], Jvii[j] = Jvii[i] - Jvij[s], Jvii[j] - Jvij[s]
+
 
     b = np.zeros(shape=(len(locs), 3), dtype = np.float64)
     deltaV = np.zeros(shape=(len(locs), 3), dtype=np.float64)
@@ -133,7 +224,7 @@ def Integrate(locs, springs, force, vel, h) :
     phi = compute_Int_f_dt(locs, springs, vel, h)
 
     for i in range(len(locs)) :
-        b[i] = force[i]*h + h*h*Jxii[i].dot(vel[i])
+        b[i] = force[i]*h +  h*h*Jxii[i].dot(vel[i])
     for s in range(len(springs)) :
         i,j = springs[s][0], springs[s][1]
         b[i] = b[i] + h * h * Jxij[s].dot(vel[j])
@@ -141,31 +232,38 @@ def Integrate(locs, springs, force, vel, h) :
 
 
     for i in range(len(locs)) :
-        b[i] = b[i]*0.5 + phi[i]*0.5
+        b[i] = 0.5*b[i] + 0.5*phi[i]
 
     Minv = np.zeros(shape=(len(locs), 3, 3))
     for i in range(len(locs)) :
-        Minv[i] = np.linalg.inv(Mii[i] - h * h * Jxii[i] - h * Jvii[i])
-        #deltaV[i] = Minv[i].dot(b[i])
-        if i is not 0 and i is not nW - 1:
-            deltaV[i] = Minv[i].dot(b[i])
-        else:
-            deltaV[i] = np.zeros(shape=(3,))
+        Minv[i] = np.linalg.inv(Mii[i] - h * h * Jxii[i])
+        deltaV[i] = Minv[i].dot(b[i])
 
-    for iter in range(0) :
-        for s in range(len(springs)):
-            i, j = springs[s][0], springs[s][1]
-            OffDiag = -h*h * Jxij[s] - h*Jvij[s]
-            b[i] -= OffDiag.dot(deltaV[j])
-            b[j] -= OffDiag.dot(deltaV[i])
-        for i in range(len(locs)):
-            deltaV[i] = Minv[i].dot(b[i])
-            if i is  0 or i is  nW-1 :
-                deltaV[i] = np.zeros(shape=(3,))
+    deltaV = flatten(deltaV)
+    return deltaV
 
+def IntegrateHarmonic(locs, springs, force, vel, h) :
+    global L0, Mass, gravity, K, nW, damp
 
+    deltaV = np.zeros(shape=(len(locs), 3), dtype=np.float64)
+    phi = compute_Int_f_dt(locs, springs, vel, h)
+
+    deltaV = flatten(phi)
+    return deltaV
+
+def IntegrateEuler(locs, springs, force, vel, h) :
+    global L0, Mass, gravity, K, nW, damp
+
+    deltaV = np.zeros(shape=(len(locs), 3), dtype=np.float64)
     for i in range(0, len(locs)):
-        vel[i] = vel[i] + deltaV[i]
+        deltaV[i] = force[i]*h/Mass[i]
+
+    deltaV = flatten(deltaV)
+    return deltaV
+
+def updateState(locs, vel, deltaV, h) :
+    for i in range(0, len(locs)):
+        vel[i] = vel[i] + deltaV[i*3:i*3+3]
         if i is not 0 and i is not nW-1:
             locs[i] = locs[i] + vel[i] * h
         else :
@@ -176,18 +274,19 @@ def Integrate(locs, springs, force, vel, h) :
 def moveImplicit():
     global Verts, Springs, Vel, Force, Mass, K, damp, L0, dt, gravity
     # Force Initialization
+
     Force = computeForces(Springs, Verts)
-    Integrate(Verts, Springs, Force, Vel, dt)
+    #deltaV = IntegrateEuler(Verts, Springs, Force, Vel, dt)
+    #deltaV = IntegrateImplicit(Verts, Springs, Force, Vel, dt)
+    #deltaV = IntegrateJacobiIteration(Verts, Springs, Force, Vel, dt)
+    deltaV = IntegrateHybrid(Verts, Springs, Force, Vel, dt)
+    #deltaV = IntegrateHarmonic(Verts, Springs, Force, Vel, dt)
+
+
+
+    updateState(Verts, Vel, deltaV, dt)
     glutPostRedisplay()  ## Hey! Draw Function! Draw!
 
-
-
-def drawSpring(loc1, loc2):
-    glColor3f(1, 1, 1)
-    glBegin(GL_LINES)
-    glVertex3f(loc1[0], loc1[1], loc1[2])
-    glVertex3f(loc2[0], loc2[1], loc2[2])
-    glEnd()
 
 
 def draw():
@@ -201,7 +300,7 @@ def draw():
     gluLookAt(clothWidth*0.5, 1.0 - clothHeight*0.5, clothHeight*1.5, clothWidth*0.5, 1.0 - clothHeight*0.5, 0.0, 0.0, 1.0, 0.0)
 
     for i in range(0, len(Springs)):
-        drawSpring(Verts[Springs[i][0]], Verts[Springs[i][1]])
+        Cloth.drawSpring(Verts[Springs[i][0]], Verts[Springs[i][1]])
     glFlush()
 
 glutInit(sys.argv)
@@ -215,5 +314,4 @@ glutIdleFunc(moveImplicit)
 glutMainLoop()
 
 # End of program
-
 ```
