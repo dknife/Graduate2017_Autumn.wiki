@@ -1,4 +1,5 @@
 ``` python
+
 from OpenGL.GLUT import *
 from OpenGL.GL import *
 from OpenGL.GLU import *
@@ -10,17 +11,17 @@ import math
 
 nW = 5
 nH = 5
-clothWidth = 10
-clothHeight = 10
+clothWidth = 2
+clothHeight = 2
 
 
 Verts, Springs, L0 = Cloth.create(nW, nH, clothWidth, clothHeight)
 
 Vel = np.zeros(shape=(len(Verts),3), dtype = np.float64)
 Force = np.zeros(shape=(len(Verts),3), dtype = np.float64)
-Mass = [10.0 for x in range(len(Verts))]
+Mass = [2.0 for x in range(len(Verts))]
 gravity = np.array([0, -9.8, 0])
-K = 5000000.0
+K = 950000000.0
 damp = 0.1
 dt = 0.01
 
@@ -182,7 +183,7 @@ def compute_Int_f_dt(locs, springs, vel, h) :
 
         Et = np.exp(-alpha * T0)
         Eh = np.exp(-alpha * h )
-        coeff = -  A * K  /  (omega**2.0 + alpha**2.0)
+        coeff = -  K * A  /  (omega**2.0 + alpha**2.0)
         st = np.sin(omega * T0)
         ct = np.cos(omega * T0)
         sh = np.sin(omega * h)
@@ -190,12 +191,17 @@ def compute_Int_f_dt(locs, springs, vel, h) :
 
         phi_ij = coeff * Et * (
         st * (Eh * (alpha * ch - omega * sh) - alpha) + ct * (Eh * (alpha * sh + omega * ch) - omega))
-        phi_ij = phi_ij / M
-        phi[i] += (phi_ij*mj/((mi+mj))) * xjiHat
-        phi[j] -= (phi_ij*mi/((mi+mj))) * xjiHat
+        phi_ij = phi_ij
+
+        phi[i] += (phi_ij*mj/(mi*(mi+mj))) * xjiHat
+        phi[j] -= (phi_ij*mi/(mj*(mi+mj))) * xjiHat
+
+        #phi[i] += (phi_ij / 2.0*mi) * xjiHat
+        #phi[j] -= (phi_ij / 2.0*mj) * xjiHat
+
 
     for i in range(len(locs)) :
-        phi[i] += h*gravity
+            phi[i] += h*gravity
 
     return phi
 
@@ -314,4 +320,5 @@ glutIdleFunc(moveImplicit)
 glutMainLoop()
 
 # End of program
+
 ```
