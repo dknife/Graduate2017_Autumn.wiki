@@ -74,6 +74,8 @@
 
 [[9-1 Hybrid : approx. implicit and explicit|2017GraduateEx0901]]
 
+[[9-2 Cloth: all methods in one code|2017GraduateEx0902]]
+
 ### 강의 노트 (옷감 시뮬레이션 관련 강영민 교수 논문)
 
 [To Home](https://github.com/dknife/dknife.github.io/wiki)
