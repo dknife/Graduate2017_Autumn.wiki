@@ -1,3 +1,5 @@
+#### Simulation
+
 ``` python
 
 from OpenGL.GLUT import *
@@ -325,4 +327,82 @@ glutMainLoop()
 
 # End of program
 
+```
+
+#### Cloth.py
+
+``` python
+from OpenGL.GLUT import *
+from OpenGL.GL import *
+from OpenGL.GLU import *
+
+import numpy as np
+import math
+
+def create(nW, nH, width, height) :
+    dx = width/(nW-1)
+    dz = height / (nH-1)
+    dDiag = math.sqrt(dx**2.0 + dz**2.0)
+
+    Verts = np.zeros(shape=(nW * nH, 3))
+    Springs = np.zeros(shape=((nW - 1) * nH + (nH - 1) * nW + (nW - 1) * (nH - 1) * 2, 2), dtype=np.int32)
+
+    for i in range(0, nW * nH):
+        Verts[i] = [(i % nW) * dx, 1, (int(i / nW)) * dz]
+
+
+    L0 = np.zeros(shape=(len(Springs),))
+
+    for i in range(0, (nW - 1) * nH):
+        row = int(i / (nW - 1))
+        col = i % (nW - 1)
+        Springs[i] = [row * nW + col, row * nW + col + 1]
+        L0[i] = dx
+
+    for i in range(0, (nH - 1) * nW):
+        row = int(i / (nW))
+        col = i % (nW)
+        Springs[(nW - 1) * nH + i] = [row * nW + col, (row + 1) * nW + col]
+        L0[(nW - 1) * nH + i] = dz
+
+    for i in range(0, (nW - 1) * (nH - 1)):
+        row = int(i / (nW - 1))
+        col = i % (nW - 1)
+        Springs[(nW - 1) * nH + (nH - 1) * nW + 2 * i] = [row * nW + col, (row + 1) * nW + col + 1]
+        Springs[(nW - 1) * nH + (nH - 1) * nW + 2 * i + 1] = [row * nW + col + 1, (row + 1) * nW + col]
+        L0[(nW - 1) * nH + (nH - 1) * nW + 2 * i] = dDiag
+        L0[(nW - 1) * nH + (nH - 1) * nW + 2 * i + 1] = dDiag
+
+    return Verts, Springs, L0
+
+def drawSpring(loc1, loc2):
+    glColor3f(1, 1, 1)
+    glBegin(GL_LINES)
+    glVertex3f(loc1[0], loc1[1], loc1[2])
+    glVertex3f(loc2[0], loc2[1], loc2[2])
+    glEnd()
+```
+
+
+#### MatrixVector.py
+``` python
+import numpy as np
+
+def convertLongVector(x) :
+    longX = np.zeros(shape=(len(x)*3,))
+    for i in range(0, len(x)) :
+        for j in range(0,3) :
+            longX[i*3+j] = x[i,j]
+    return longX
+
+def set33SubMatrix(M, i, j, m) :
+    for row in range(0,3) :
+        for col in range(0,3) :
+            M[i*3+row, j*3+col] = m[row,col]
+
+def set33SubMatrixSymetric(M, i, j, m):
+    for row in range(0, 3):
+        for col in range(0, 3):
+            M[i * 3 + row, j * 3 + col] = m[row, col]
+            M[j * 3 + row, i * 3 + col] = m[row, col]
 ```
