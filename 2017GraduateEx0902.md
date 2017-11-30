@@ -1,7 +1,6 @@
 #### Simulation
 
 ``` python
-
 from OpenGL.GLUT import *
 from OpenGL.GL import *
 from OpenGL.GLU import *
@@ -14,8 +13,8 @@ import time
 
 nW = 5
 nH = 5
-clothWidth = 2
-clothHeight = 2
+clothWidth = 1
+clothHeight = 1
 
 
 Verts, Springs, L0 = Cloth.create(nW, nH, clothWidth, clothHeight)
@@ -24,7 +23,8 @@ Vel = np.zeros(shape=(len(Verts),3), dtype = np.float64)
 Force = np.zeros(shape=(len(Verts),3), dtype = np.float64)
 Mass = [2.0 for x in range(len(Verts))]
 gravity = np.array([0, -9.8, 0])
-K = 149000000.0
+K = 100000000.0
+K = 490000000.0
 damp = 0.1
 dt = 0.01
 
@@ -241,7 +241,7 @@ def IntegrateHybrid(locs, springs, force, vel, h) :
 
 
     for i in range(len(locs)) :
-        b[i] = 0.5*b[i] + 0.5*phi[i]
+        b[i] = 0.5*(b[i] + phi[i])
 
     Minv = np.zeros(shape=(len(locs), 3, 3))
     for i in range(len(locs)) :
@@ -288,9 +288,9 @@ def moveImplicit():
     s = time.clock()
     Force = computeForces(Springs, Verts)
     #deltaV = IntegrateEuler(Verts, Springs, Force, Vel, dt)
-    deltaV = IntegrateImplicit(Verts, Springs, Force, Vel, dt)
+    #deltaV = IntegrateImplicit(Verts, Springs, Force, Vel, dt)
     #deltaV = IntegrateJacobiIteration(Verts, Springs, Force, Vel, dt)
-    #deltaV = IntegrateHybrid(Verts, Springs, Force, Vel, dt)
+    deltaV = IntegrateHybrid(Verts, Springs, Force, Vel, dt)
     #deltaV = IntegrateHarmonic(Verts, Springs, Force, Vel, dt)
     e = time.clock()
     print(e-s)
