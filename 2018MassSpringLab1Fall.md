@@ -111,19 +111,19 @@ class MyPanel(wx.Panel) :
         self.canvas = OpenGLCanvas(self)
 
         self.bAnimation = False
-        self.ResetButton = wx.Button(self, wx.ID_ANY, "Mass-Spring Reset", 
+        self.ResetButton = wx.Button(self, wx.ID_ANY, "Mass-Spring Reset",
                                      pos=(1030, 20), size=(200,40), style=0 )
-        self.AnimationButton = wx.Button(self, wx.ID_ANY, "Animate/Stop", 
+        self.AnimationButton = wx.Button(self, wx.ID_ANY, "Animate/Stop",
                                          pos=(1030, 60), size=(200, 40), style=0)
 
         self.stiffnessLabel = wx.StaticText(self, -1, pos=(1030, 150), style=wx.ALIGN_CENTER)
         self.stiffnessLabel.SetLabel("Stiffness")
-        self.stiffnessSlider = wx.Slider(self, -1, pos=(1030, 180), size=(200,50), 
+        self.stiffnessSlider = wx.Slider(self, -1, pos=(1030, 180), size=(200,50),
                                          style = wx.SL_HORIZONTAL|wx.SL_AUTOTICKS,
                                   value=0, minValue=-5, maxValue = 5)
         self.stepLabel = wx.StaticText(self, -1, pos=(1030, 250), style=wx.ALIGN_CENTER)
         self.stepLabel.SetLabel("Time Step")
-        self.stepSlider = wx.Slider(self, -1, pos=(1030, 280), size=(200, 50), 
+        self.stepSlider = wx.Slider(self, -1, pos=(1030, 280), size=(200, 50),
                                     style=wx.SL_HORIZONTAL | wx.SL_AUTOTICKS,
                                   value=0, minValue=-5, maxValue=5)
 
@@ -135,10 +135,10 @@ class MyPanel(wx.Panel) :
             self.bAnimation = True
         else :
             self.bAnimation = False
-        self.canvas.setAnimationFlag(self.bAnimation)
+        self.canvas.bAnimation = self.bAnimation
 
     def OnResetButton(self, event) :
-        self.canvas.resetMesh()
+        self.canvas.clothObject.resetMassSpring()
 
 
 
@@ -147,7 +147,6 @@ class OpenGLCanvas(glcanvas.GLCanvas):
         self.initialized = False
         self.size = (1024,720)
         self.aspect_ratio = 1
-        self.angle = 0.0
         glcanvas.GLCanvas.__init__(self, parent, -1, size = self.size)
         self.context = glcanvas.GLContext(self)
         self.SetCurrent(self.context)
@@ -156,12 +155,6 @@ class OpenGLCanvas(glcanvas.GLCanvas):
         self.InitGL()
         self.clothObject = ClothObject.ClothObject(1,1,5,5)
         self.bAnimation = False
-
-    def setAnimationFlag(self, bOption):
-        self.bAnimation = bOption
-
-    def resetMesh(self):
-        self.clothObject.resetMassSpring()
 
     def InitGL(self):
         glMatrixMode(GL_PROJECTION)
@@ -202,4 +195,5 @@ def main() :
 
 
 if __name__ == "__main__" :
-    main()```
+    main()
+```
