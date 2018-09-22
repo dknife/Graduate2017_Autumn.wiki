@@ -1,3 +1,11 @@
+### Prerequisite
+
+1. Python Interpreter / Python IDE (e.g., PyCharm)
+
+2. PyOpenGL Package : py pip -m install PyOpenGL 
+
+3. wxPython Package : py pip -m install wxPython
+
 ``` python
 import wx # requires wxPython package
 from wx import glcanvas
