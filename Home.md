@@ -6,7 +6,12 @@
 
 #### Lab 00 - Preparation
 
-[[Lab 00 - OpenGL with wx GUI|2018MassSpringLab0]]
+[[Lab 00 - OpenGL with wx GUI|2018MassSpringLab0]] - OpenGL 캔버스를 갖춘 GUI 프로그램 만들기 (wxPython + pyOpenGL)
+
+
+#### Lab 01 - ClothMode and Simple Animation
+
+[[Lab 01 - Falling Cloth|2018MassSpringLab1Fall]] - 주어진 크기와 입자 수로 생성된 옷감 모델의 가시화와 애니메이션
 
 ### 대학원 수업
 
