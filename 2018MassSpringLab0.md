@@ -62,7 +62,7 @@ class OpenGLCanvas(glcanvas.GLCanvas):
         glTranslatef(0,0,-2)
         glRotatef(self.angle, 0,1,0)
 
-        # draw six faces of a cube
+        # draw a quad
         glBegin(GL_QUADS)
         glVertex3f( 0.5, 0.5, 0.)
         glVertex3f(-0.5, 0.5, 0.)
