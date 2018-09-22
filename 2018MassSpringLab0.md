@@ -2,9 +2,9 @@
 
 1. Python Interpreter / Python IDE (e.g., PyCharm)
 
-2. PyOpenGL Package : py pip -m install PyOpenGL 
+2. PyOpenGL Package : py -m pip install PyOpenGL 
 
-3. wxPython Package : py pip -m install wxPython
+3. wxPython Package : py -m pip install wxPython
 
 ``` python
 import wx # requires wxPython package
