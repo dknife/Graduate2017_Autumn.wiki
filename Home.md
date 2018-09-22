@@ -2,6 +2,12 @@
 
 ### 2017-2학기 동명대학교 게임공학과
 
+### Labs
+
+#### Lab 00 - Preparation
+
+[[Lab 00 - OpenGL with wx GUI|2018MassSpringLab0]]
+
 ### 대학원 수업
 
 수업의 목표: 실시간 환경에서의 스프링 모델 시뮬레이션
