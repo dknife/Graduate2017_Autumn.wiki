@@ -25,7 +25,8 @@ class MyPanel(wx.Panel) :
         wx.Panel.__init__(self, parent)
         self.canvas = OpenGLCanvas(self)
 
-        self.x_slider = wx.Slider(self, -1, pos=(1130, 180), size=(40,150), style = wx.SL_VERTICAL|wx.SL_AUTOTICKS,
+        self.x_slider = wx.Slider(self, -1, pos=(1130, 180), size=(40,150), 
+                                  style = wx.SL_VERTICAL|wx.SL_AUTOTICKS,
                                   value=0, minValue=-5, maxValue = 5)
 
 class OpenGLCanvas(glcanvas.GLCanvas):
