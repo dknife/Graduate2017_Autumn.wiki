@@ -6,12 +6,16 @@
 
 #### Lab 00 - Preparation
 
-[[Lab 00 - OpenGL with wx GUI|2018MassSpringLab0]] - OpenGL 캔버스를 갖춘 GUI 프로그램 만들기 (wxPython + pyOpenGL)
+[[Lab 00 - OpenGL with wx GUI|2018MassSpringLab0]] - Creation of GUI app with OpenGL canvas (wxPython + pyOpenGL)
 
 
 #### Lab 01 - ClothMode and Simple Animation
 
-[[Lab 01 - Falling Cloth|2018MassSpringLab1Fall]] - 주어진 크기와 입자 수로 생성된 옷감 모델의 가시화와 애니메이션
+[[Lab 01 - Falling Cloth|2018MassSpringLab1Fall]] - Visualization and animation of cloth object with user-specified number of particles
+
+#### Lab 02 - Springs now in action
+
+[[Lab 02 - Springs work|2018MassSpringLab2Spring]] - Springs constrain the mass-points
 
 ### 대학원 수업
 
