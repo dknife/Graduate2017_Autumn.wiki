@@ -17,6 +17,12 @@
 
 [[Lab 02 - Springs work|2018MassSpringLab2Spring]] - Springs constrain the mass-points
 
+
+#### Lab 03 - Damping for springs
+
+[[Lab 03 - Damping forces|2018MassSpringLab3Damp]] - Damping for better stability
+
+
 ### 대학원 수업
 
 수업의 목표: 실시간 환경에서의 스프링 모델 시뮬레이션
