@@ -21,7 +21,9 @@ class ClothObject :
         self.velocity = np.zeros(shape=(nW*nH, 3))
 
         # spring links (i, j)
-        self.springs = np.zeros(shape=((nW - 1) * nH + (nH - 1) * nW + (nW - 1) * (nH - 1) * 2, 2), dtype=np.int32)
+        self.springs = \
+            np.zeros(shape=((nW - 1) * nH + (nH - 1) * nW + (nW - 1) * (nH - 1) * 2, 2), 
+                     dtype=np.int32)
         # relaxed length of spring : l0
         self.l0 = np.zeros(shape=(len(self.springs),))
 
