@@ -110,17 +110,37 @@ class MyPanel(wx.Panel) :
         wx.Panel.__init__(self, parent)
         self.canvas = OpenGLCanvas(self)
 
-        self.ResetButton = wx.Button(self, wx.ID_ANY, "Mass-Spring Reset", pos=(1030, 20), size=(200,40), style=0 )
-        self.Animation = wx.Button(self, wx.ID_ANY, "Animate/Stop", pos=(1030, 60), size=(200, 40), style=0)
+        self.bAnimation = False
+        self.ResetButton = wx.Button(self, wx.ID_ANY, "Mass-Spring Reset", 
+                                     pos=(1030, 20), size=(200,40), style=0 )
+        self.AnimationButton = wx.Button(self, wx.ID_ANY, "Animate/Stop", 
+                                         pos=(1030, 60), size=(200, 40), style=0)
 
         self.stiffnessLabel = wx.StaticText(self, -1, pos=(1030, 150), style=wx.ALIGN_CENTER)
         self.stiffnessLabel.SetLabel("Stiffness")
-        self.stiffnessSlider = wx.Slider(self, -1, pos=(1030, 180), size=(200,50), style = wx.SL_HORIZONTAL|wx.SL_AUTOTICKS,
+        self.stiffnessSlider = wx.Slider(self, -1, pos=(1030, 180), size=(200,50), 
+                                         style = wx.SL_HORIZONTAL|wx.SL_AUTOTICKS,
                                   value=0, minValue=-5, maxValue = 5)
         self.stepLabel = wx.StaticText(self, -1, pos=(1030, 250), style=wx.ALIGN_CENTER)
         self.stepLabel.SetLabel("Time Step")
-        self.stepSlider = wx.Slider(self, -1, pos=(1030, 280), size=(200, 50), style=wx.SL_HORIZONTAL | wx.SL_AUTOTICKS,
+        self.stepSlider = wx.Slider(self, -1, pos=(1030, 280), size=(200, 50), 
+                                    style=wx.SL_HORIZONTAL | wx.SL_AUTOTICKS,
                                   value=0, minValue=-5, maxValue=5)
+
+        self.Bind(wx.EVT_BUTTON, self.OnAnimationButton, self.AnimationButton)
+        self.Bind(wx.EVT_BUTTON, self.OnResetButton, self.ResetButton)
+
+    def OnAnimationButton(self, event) :
+        if self.bAnimation is False :
+            self.bAnimation = True
+        else :
+            self.bAnimation = False
+        self.canvas.setAnimationFlag(self.bAnimation)
+
+    def OnResetButton(self, event) :
+        self.canvas.resetMesh()
+
+
 
 class OpenGLCanvas(glcanvas.GLCanvas):
     def __init__(self, parent) :
@@ -135,8 +155,13 @@ class OpenGLCanvas(glcanvas.GLCanvas):
         self.Bind(wx.EVT_IDLE, self.OnIdle)
         self.InitGL()
         self.clothObject = ClothObject.ClothObject(1,1,5,5)
+        self.bAnimation = False
 
+    def setAnimationFlag(self, bOption):
+        self.bAnimation = bOption
 
+    def resetMesh(self):
+        self.clothObject.resetMassSpring()
 
     def InitGL(self):
         glMatrixMode(GL_PROJECTION)
@@ -164,7 +189,8 @@ class OpenGLCanvas(glcanvas.GLCanvas):
         self.SwapBuffers()
 
     def OnIdle(self, event):
-        self.angle += 1.0
+        if self.bAnimation :
+            self.clothObject.update(0.01)
         self.Refresh()
 
 
@@ -176,5 +202,4 @@ def main() :
 
 
 if __name__ == "__main__" :
-    main()
-```
+    main()```
