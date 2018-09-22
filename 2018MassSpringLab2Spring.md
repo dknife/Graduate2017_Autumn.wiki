@@ -10,6 +10,8 @@ import math
 class ClothObject :
     def __init__(self, sizeX, sizeZ, nW, nH):
 
+
+
         self.dx = sizeX / (nW-1)
         self.dz = sizeZ / (nH-1)
         self.dDiag = math.sqrt(self.dx**2.0 + self.dz**2.0)
@@ -20,14 +22,23 @@ class ClothObject :
         self.verts = np.zeros(shape=(nW * nH, 3))
         self.velocity = np.zeros(shape=(nW*nH, 3))
 
+        ### new code for lab 2 #########################################
+        self.force = np.zeros(shape=(nW*nH, 3))
+
+        self.totalMass = 1.0
+        self.stiffness = 1.0
+        self.totalNumberOfParticles = nW*nH
+
+        self.mass = np.zeros(shape=(len(self.verts),))
+        particleMass = self.totalMass / self.totalNumberOfParticles
+        for i in range(0, self.totalNumberOfParticles) :
+            self.mass[i] = particleMass
+        #################################################################
+
         # spring links (i, j)
-        self.springs = \
-            np.zeros(shape=((nW - 1) * nH + (nH - 1) * nW + (nW - 1) * (nH - 1) * 2, 2), 
-                     dtype=np.int32)
+        self.springs = np.zeros(shape=((nW - 1) * nH + (nH - 1) * nW + (nW - 1) * (nH - 1) * 2, 2), dtype=np.int32)
         # relaxed length of spring : l0
         self.l0 = np.zeros(shape=(len(self.springs),))
-
-
 
         self.numXSprings = (self.nW - 1) * self.nH
         self.numZSprings = (self.nH - 1) * self.nW
@@ -51,19 +62,18 @@ class ClothObject :
         for i in range(0, self.numZSprings):
             row = int(i / (self.nW))
             col = i % (self.nW)
-            self.springs[self.numXSprings + i] = \
-                [row * self.nW + col, (row + 1) * self.nW + col]
+            self.springs[self.numXSprings + i] = [row * self.nW + col, (row + 1) * self.nW + col]
             self.l0[(self.nW - 1) * self.nH + i] = self.dz
 
         for i in range(0, self.numDiagonalSprings):
             row = int(i / (self.nW - 1))
             col = i % (self.nW - 1)
-            self.springs[self.numXSprings + self.numZSprings + 2 * i] \
-                = [row * self.nW + col,(row + 1) * self.nW + col + 1]
+            self.springs[self.numXSprings + self.numZSprings + 2 * i] = [row * self.nW + col,
+                                                                         (row + 1) * self.nW + col + 1]
             self.l0[self.numXSprings + self.numZSprings + 2 * i] = self.dDiag
 
-            self.springs[self.numXSprings + self.numZSprings + 2 * i + 1] \
-                = [row * self.nW + col + 1,(row + 1) * self.nW + col]
+            self.springs[self.numXSprings + self.numZSprings + 2 * i + 1] = [row * self.nW + col + 1,
+                                                                             (row + 1) * self.nW + col]
             self.l0[self.numXSprings + self.numZSprings + 2 * i + 1] = self.dDiag
 
     def drawSpring(self):
@@ -79,14 +89,39 @@ class ClothObject :
             glVertex3fv(loc1)
         glEnd()
 
+    ############ Lab 2 code
+    def computeForce(self):
+        ## reset forces
+        for i in range(0, self.totalNumberOfParticles) :
+            self.force[i] = np.array([0.0, 0.0, 0.0])
+        ## compute spring forces
+        for i in range(0, len(self.springs)) :
+            idx0 = self.springs[i][0]
+            idx1 = self.springs[i][1]
+            xi = self.verts[idx0]
+            xj = self.verts[idx1]
+            xji = xj - xi
+            l = np.linalg.norm(xji)
+            dir = xji / l
+            deform = l - self.l0[i]
+            f = self.stiffness * deform * dir
+            self.force[idx0] = self.force[idx0] + f
+            self.force[idx1] = self.force[idx1] - f
+    #####################################################
+
     def update(self, dt):
-        numParticles = self.nW * self.nH
         gravity = np.array([0.0, -9.8, 0.0])
 
-        for i in range (0, numParticles) :
-            self.velocity[i] = self.velocity[i] + gravity * dt
-            self.verts[i] = self.verts[i] + self.velocity[i]*dt
-            #### Simple Euler method for gravity simulation
+        ########## Lab 2 code
+        self.computeForce()
+        ##################################################
+
+        for i in range (0, self.totalNumberOfParticles) :
+            acc = self.force[i] / self.mass[i] + gravity
+            if i is not 0 and i is not self.nW-1 : # these two masses are static
+                self.velocity[i] = self.velocity[i] + acc * dt
+                self.verts[i] = self.verts[i] + self.velocity[i]*dt
+                #### Simple Euler method for gravity simulation
 ```
 
 ### main.py
@@ -111,24 +146,22 @@ class MyPanel(wx.Panel) :
         self.canvas = OpenGLCanvas(self)
 
         self.bAnimation = False
-        self.ResetButton = wx.Button(self, wx.ID_ANY, "Mass-Spring Reset",
-                                     pos=(1030, 20), size=(200,40), style=0 )
-        self.AnimationButton = wx.Button(self, wx.ID_ANY, "Animate/Stop",
-                                         pos=(1030, 60), size=(200, 40), style=0)
+        self.resetButton = wx.Button(self, wx.ID_ANY, "Mass-Spring Reset", pos=(1030, 20), size=(200,40), style=0 )
+        self.animationButton = wx.Button(self, wx.ID_ANY, "Animate/Stop", pos=(1030, 60), size=(200, 40), style=0)
 
         self.stiffnessLabel = wx.StaticText(self, -1, pos=(1030, 150), style=wx.ALIGN_CENTER)
-        self.stiffnessLabel.SetLabel("Stiffness")
-        self.stiffnessSlider = wx.Slider(self, -1, pos=(1030, 180), size=(200,50),
-                                         style = wx.SL_HORIZONTAL|wx.SL_AUTOTICKS,
-                                  value=0, minValue=-5, maxValue = 5)
+        self.stiffnessLabel.SetLabel("Stiffness: " + str(self.canvas.clothObject.stiffness))
+        self.stiffnessSlider = wx.Slider(self, -1, pos=(1030, 180), size=(200,50), style = wx.SL_HORIZONTAL|wx.SL_AUTOTICKS,
+                                  value=1, minValue=1, maxValue = 30)
         self.stepLabel = wx.StaticText(self, -1, pos=(1030, 250), style=wx.ALIGN_CENTER)
-        self.stepLabel.SetLabel("Time Step")
-        self.stepSlider = wx.Slider(self, -1, pos=(1030, 280), size=(200, 50),
-                                    style=wx.SL_HORIZONTAL | wx.SL_AUTOTICKS,
-                                  value=0, minValue=-5, maxValue=5)
+        self.stepLabel.SetLabel("Time Interval: " + str(self.canvas.stepSize))
+        self.stepSlider = wx.Slider(self, -1, pos=(1030, 280), size=(200, 50), style=wx.SL_HORIZONTAL | wx.SL_AUTOTICKS,
+                                  value=10, minValue=1, maxValue=300)
 
-        self.Bind(wx.EVT_BUTTON, self.OnAnimationButton, self.AnimationButton)
-        self.Bind(wx.EVT_BUTTON, self.OnResetButton, self.ResetButton)
+        self.Bind(wx.EVT_BUTTON, self.OnAnimationButton, self.animationButton)
+        self.Bind(wx.EVT_BUTTON, self.OnResetButton, self.resetButton)
+        self.Bind(wx.EVT_SLIDER, self.OnStiffnessSlider, self.stiffnessSlider)
+        self.Bind(wx.EVT_SLIDER, self.OnStepSlider, self.stepSlider)
 
     def OnAnimationButton(self, event) :
         if self.bAnimation is False :
@@ -140,6 +173,17 @@ class MyPanel(wx.Panel) :
     def OnResetButton(self, event) :
         self.canvas.clothObject.resetMassSpring()
 
+    def OnStiffnessSlider(self, event):
+        val = event.GetEventObject().GetValue()
+        stiffness = 2**val
+        self.stiffnessLabel.SetLabel("Stiffness :" + str(stiffness))
+        self.canvas.clothObject.stiffness = stiffness
+
+    def OnStepSlider(self, event):
+        val = event.GetEventObject().GetValue()
+        stepSize = 0.0001*val
+        self.stepLabel.SetLabel("Time Interval :" + str(stepSize))
+        self.canvas.stepSize = stepSize
 
 
 class OpenGLCanvas(glcanvas.GLCanvas):
@@ -147,14 +191,22 @@ class OpenGLCanvas(glcanvas.GLCanvas):
         self.initialized = False
         self.size = (1024,720)
         self.aspect_ratio = 1
+        self.stepSize = 0.001
         glcanvas.GLCanvas.__init__(self, parent, -1, size = self.size)
         self.context = glcanvas.GLContext(self)
         self.SetCurrent(self.context)
         self.Bind(wx.EVT_PAINT, self.OnDraw)
         self.Bind(wx.EVT_IDLE, self.OnIdle)
         self.InitGL()
-        self.clothObject = ClothObject.ClothObject(1,1,5,5)
+        self.clothObject = ClothObject.ClothObject(1,1,10,10)
+
         self.bAnimation = False
+
+    def setAnimationFlag(self, bOption):
+        self.bAnimation = bOption
+
+    def resetMesh(self):
+        self.clothObject.resetMassSpring()
 
     def InitGL(self):
         glMatrixMode(GL_PROJECTION)
@@ -162,8 +214,6 @@ class OpenGLCanvas(glcanvas.GLCanvas):
         self.aspect_ratio = float(self.size[0]) / self.size[1]
         gluPerspective(60, self.aspect_ratio, 0.1, 100.0)
         glViewport(0,0,self.size[0], self.size[1])
-
-
 
     def OnDraw(self, event):
         # clear color and depth buffers
@@ -183,7 +233,7 @@ class OpenGLCanvas(glcanvas.GLCanvas):
 
     def OnIdle(self, event):
         if self.bAnimation :
-            self.clothObject.update(0.01)
+            self.clothObject.update(self.stepSize)
         self.Refresh()
 
 
