@@ -22,6 +22,9 @@
 
 [[Lab 03 - Damping forces|2018MassSpringLab3Damp]] - Damping for better stability
 
+#### Lab 04 - Implicit Method for Stable Simulation
+
+[[Lab 03 - Implicit method|2018MassSpringLab4Implicit]] - Implicit Integration for Stability
 
 ### 대학원 수업
 
