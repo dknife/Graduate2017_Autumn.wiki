@@ -26,10 +26,6 @@ def set33SubMatrix(M, i, j, m) :
 def set33SubMatrixSymmetric(M, i, j, m):
     set33SubMatrix(M, i, j, m)
     set33SubMatrix(M, j, i, m)
-    #for row in range(0, 3):
-    #    for col in range(0, 3):
-    #        M[i * 3 + row, j * 3 + col] = m[row, col]
-    #        M[j * 3 + row, i * 3 + col] = m[row, col]
 #############################################################
 
 class ClothObject :
