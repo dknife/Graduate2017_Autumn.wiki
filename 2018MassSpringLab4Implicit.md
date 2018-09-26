@@ -63,7 +63,7 @@ class ClothObject :
         self.numZSprings = (self.nH - 1) * self.nW
         self.numDiagonalSprings = (self.nW - 1) * (self.nH - 1)
 
-        ################### new functions for Lab 4 ################
+        ################### new data for Lab 4 ################
         # data for force derivative
         self.Jx = np.zeros(shape=(self.totalNumberOfParticles * 3,
                              self.totalNumberOfParticles * 3))
