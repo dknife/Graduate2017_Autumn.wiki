@@ -24,7 +24,7 @@
 
 #### Lab 04 - Implicit Method for Stable Simulation
 
-[[Lab 03 - Implicit method|2018MassSpringLab4Implicit]] - Implicit Integration for Stability
+[[Lab 04 - Implicit method|2018MassSpringLab4Implicit]] - Implicit Integration for Stability
 
 ### 대학원 수업
 
