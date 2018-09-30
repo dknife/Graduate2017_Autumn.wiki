@@ -138,8 +138,8 @@ class ClothObject :
     ################### new functions for Lab 4 ################
     def integrateImplicit(self, dt) :
         Jii = np.zeros(shape=(len(self.verts), 3, 3))
-
         bigM = np.zeros(shape=(len(self.verts) * 3, len(self.verts) * 3))
+        
         for i in range(0, len(self.verts)):
             set33SubMatrix(bigM, i, i, self.mass[i] * np.identity(3))
 
