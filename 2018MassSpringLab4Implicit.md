@@ -65,9 +65,7 @@ class ClothObject :
 
         ################### new data for Lab 4 ################
         # data for force derivative
-        self.Jx = np.zeros(shape=(self.totalNumberOfParticles * 3,
-                             self.totalNumberOfParticles * 3))
-        self.Jv = np.zeros(shape=(self.totalNumberOfParticles * 3,
+        self.J = np.zeros(shape=(self.totalNumberOfParticles * 3,
                              self.totalNumberOfParticles * 3))
         #############################################################
 
@@ -139,8 +137,7 @@ class ClothObject :
 
     ################### new functions for Lab 4 ################
     def integrateImplicit(self, dt) :
-        Jxii = np.zeros(shape=(len(self.verts), 3, 3))
-        Jvii = np.zeros(shape=(len(self.verts), 3, 3))
+        Jii = np.zeros(shape=(len(self.verts), 3, 3))
 
         bigM = np.zeros(shape=(len(self.verts) * 3, len(self.verts) * 3))
         for i in range(0, len(self.verts)):
@@ -151,25 +148,21 @@ class ClothObject :
             i, j = self.springs[e][0], self.springs[e][1]
             xji = self.verts[j] - self.verts[i]
             lt = np.linalg.norm(xji)
-            Jxij = self.stiffness * (((lt - self.l0[e]) / lt) * np.identity(3) +
+            Jij = self.stiffness * (((lt - self.l0[e]) / lt) * np.identity(3) +
                                      (self.l0[e] / (lt ** 3.0)) * np.outer(xji, xji))
-            Jvij = self.damp * np.identity(3)
-            Jxii[i], Jxii[j] = Jxii[i] - Jxij, Jxii[j] - Jxij
-            Jvii[i], Jvii[j] = Jvii[i] - Jvij, Jvii[j] - Jvij
-            set33SubMatrixSymmetric(self.Jx, i, j, Jxij)
-            set33SubMatrixSymmetric(self.Jv, i, j, Jvij)
+            Jii[i], Jii[j] = Jii[i] - Jij, Jii[j] - Jij
+            set33SubMatrixSymmetric(self.J, i, j, Jij)
 
         for i in range(0, len(self.verts)):
-            set33SubMatrix(self.Jx, i, i, Jxii[i])
-            set33SubMatrix(self.Jv, i, i, Jvii[i])
+            set33SubMatrix(self.J, i, i, Jii[i])
 
         # compute velocity change with implicit method
-        bigM = bigM - dt * dt * self.Jx - dt * self.Jv
+        bigM = bigM - dt * dt * self.J
         bigMinv = np.linalg.inv(bigM)
         longV = convertLongVector(self.velocity)
         longF = convertLongVector(self.force)
 
-        return  bigMinv.dot(longF * dt + (dt ** 2) * self.Jx.dot(longV))
+        return  bigMinv.dot(longF * dt + (dt ** 2) * self.J.dot(longV))
     #############################################################
 
     ################### new functions for Lab 4 ################
@@ -186,8 +179,7 @@ class ClothObject :
                 self.verts[i] = self.verts[i] + self.velocity[i]*dt
                 #### Simple Euler method for gravity simulation
 
-    #############################################################
-```
+    #############################################################```
 
 ### main.py
 ``` python
@@ -325,5 +317,4 @@ def main() :
 
 
 if __name__ == "__main__" :
-    main()
-```
+    main()```
