@@ -179,7 +179,8 @@ class ClothObject :
                 self.verts[i] = self.verts[i] + self.velocity[i]*dt
                 #### Simple Euler method for gravity simulation
 
-    #############################################################```
+    #############################################################
+```
 
 ### main.py
 ``` python
