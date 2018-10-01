@@ -63,10 +63,12 @@ class ClothObject :
         self.numZSprings = (self.nH - 1) * self.nW
         self.numDiagonalSprings = (self.nW - 1) * (self.nH - 1)
 
-        ################### new data for Lab 4 ################
+        ################### new data for Lab 5 ################
         # data for force derivative
-        self.J = np.zeros(shape=(self.totalNumberOfParticles * 3,
-                             self.totalNumberOfParticles * 3))
+        # diagonal 3x3 submatrices of dJ/dx
+        self.Jii = np.zeros(shape=(self.totalNumberOfParticles, 3, 3))
+        # off-diagonal non-zero 3x3 submatrices of dJ/dx
+        self.Jij = np.zeros(shape=(len(self.springs), 3, 3))
         #############################################################
 
         self.resetMassSpring()
@@ -135,42 +137,61 @@ class ClothObject :
             self.force[idx0] = self.force[idx0] + f
             self.force[idx1] = self.force[idx1] - f
 
-    ################### new functions for Lab 4 ################
-    def integrateImplicit(self, dt) :
-        Jii = np.zeros(shape=(len(self.verts), 3, 3))
-        bigM = np.zeros(shape=(len(self.verts) * 3, len(self.verts) * 3))
-        
-        for i in range(0, len(self.verts)):
-            set33SubMatrix(bigM, i, i, self.mass[i] * np.identity(3))
+    ################### new function for Lab 5 ################
+    def integrateApproximate(self, dt) :
 
+        Mii = np.zeros(shape=(self.totalNumberOfParticles, 3, 3))
+        for i in range(0, self.totalNumberOfParticles) :
+            Mii[i] = self.mass[i] * np.identity(3)
+            self.Jii[i] = np.array([0,0,0])
         # compute force derivative
         for e in range(0, len(self.springs)):
             i, j = self.springs[e][0], self.springs[e][1]
             xji = self.verts[j] - self.verts[i]
             lt = np.linalg.norm(xji)
-            Jij = self.stiffness * (((lt - self.l0[e]) / lt) * np.identity(3) +
+            self.Jij[e] = self.stiffness * (((lt - self.l0[e]) / lt) * np.identity(3) +
                                      (self.l0[e] / (lt ** 3.0)) * np.outer(xji, xji))
-            Jii[i], Jii[j] = Jii[i] - Jij, Jii[j] - Jij
-            set33SubMatrixSymmetric(self.J, i, j, Jij)
+            self.Jii[i], self.Jii[j] = self.Jii[i] - self.Jij[e], self.Jii[j] - self.Jij[e]
 
-        for i in range(0, len(self.verts)):
-            set33SubMatrix(self.J, i, i, Jii[i])
+        b = np.zeros(shape=(self.totalNumberOfParticles, 3), dtype=np.float64)
+        error = np.zeros(shape=(self.totalNumberOfParticles, 3), dtype=np.float64)
+        dVel = np.zeros(shape=(self.totalNumberOfParticles*3), dtype=np.float64)
 
-        # compute velocity change with implicit method
-        bigM = bigM - dt * dt * self.J
-        bigMinv = np.linalg.inv(bigM)
-        longV = convertLongVector(self.velocity)
-        longF = convertLongVector(self.force)
+        for i in range(0, self.totalNumberOfParticles):
+            b[i] = self.force[i] * dt + (dt**2)*self.Jii[i].dot(self.velocity[i])
 
-        return  bigMinv.dot(longF * dt + (dt ** 2) * self.J.dot(longV))
+        for e in range(len(self.springs)):
+            i, j = self.springs[e][0], self.springs[e][1]
+            b[i] = b[i] + (dt**2) * self.Jij[e].dot(self.velocity[j])
+            b[j] = b[j] + (dt**2) * self.Jij[e].dot(self.velocity[i])
+
+        Minv = np.zeros(shape=(self.totalNumberOfParticles, 3, 3))
+        for i in range(self.totalNumberOfParticles):
+            Minv[i] = np.linalg.inv(Mii[i] - (dt**2) * self.Jii[i])
+            dVel[i * 3:i * 3 + 3] = Minv[i].dot(b[i])
+
+        for iter in range(1):
+            for i in range(self.totalNumberOfParticles):
+                error[i] = np.array([0.0, 0.0, 0.0])
+            for e in range(len(self.springs)):
+                i, j = self.springs[e][0], self.springs[e][1]
+                OffDiag = -(dt**2) * self.Jij[e]
+                error[i] = error[i] + OffDiag.dot(dVel[j*3:j*3+3])
+                error[j] = error[j] + OffDiag.dot(dVel[i*3:i*3+3])
+            for i in range(self.totalNumberOfParticles):
+                dVel[i * 3:i * 3 + 3] = Minv[i].dot(b[i] - error[i])
+
+        return dVel
     #############################################################
 
-    ################### new functions for Lab 4 ################
+
     def update(self, dt):
         gravity = np.array([0.0, -9.8, 0.0])
         self.computeForce()
 
-        dVel = self.integrateImplicit(dt)
+        ################### new function call for Lab 5 ################
+        dVel = self.integrateApproximate(dt)
+        #############################################################
 
         gravity = np.array([0.0, -9.8, 0.0])
         for i in range (0, self.totalNumberOfParticles) :
@@ -178,8 +199,6 @@ class ClothObject :
                 self.velocity[i] = self.velocity[i] + dVel[i*3:i*3+3] + gravity*dt
                 self.verts[i] = self.verts[i] + self.velocity[i]*dt
                 #### Simple Euler method for gravity simulation
-
-    #############################################################
 ```
 
 ### main.py
@@ -271,7 +290,7 @@ class OpenGLCanvas(glcanvas.GLCanvas):
         self.Bind(wx.EVT_PAINT, self.OnDraw)
         self.Bind(wx.EVT_IDLE, self.OnIdle)
         self.InitGL()
-        self.clothObject = ClothObject.ClothObject(1,1,10,10)
+        self.clothObject = ClothObject.ClothObject(1,1,20,20)
 
         self.bAnimation = False
 
@@ -319,5 +338,4 @@ def main() :
 
 if __name__ == "__main__" :
     main()
-
 ```
