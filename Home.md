@@ -26,6 +26,10 @@
 
 [[Lab 04 - Implicit method|2018MassSpringLab4Implicit]] - Implicit Integration for Stability
 
+#### Lab 05 - Approximate Implicit Method for Efficiency
+
+[[Lab 05 - Approximate implicit method|2018MassSpringLab5ApproxImplicit]] - Approximate Implicit Integration for Efficiency
+
 ### 대학원 수업
 
 수업의 목표: 실시간 환경에서의 스프링 모델 시뮬레이션
