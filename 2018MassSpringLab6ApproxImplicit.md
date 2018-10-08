@@ -164,7 +164,8 @@ class ClothObject :
             sh, ch = math.sin(omega * dt), math.cos(omega * dt)
 
             phi_ij = coeff * Et * (
-                st * (Eh * (alpha * ch - omega * sh) - alpha) + ct * (Eh * (alpha * sh + omega * ch) - omega));
+                st * (Eh * (alpha * ch - omega * sh) - alpha) + 
+                ct * (Eh * (alpha * sh + omega * ch) - omega));
 
             phi[i] += (phi_ij * mj/(mi+mj)) * xjiHat
             phi[j] -= (phi_ij * mi/(mi+mj)) * xjiHat
