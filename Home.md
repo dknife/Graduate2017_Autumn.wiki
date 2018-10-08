@@ -30,6 +30,10 @@
 
 [[Lab 05 - Approximate implicit method|2018MassSpringLab5ApproxImplicit]] - Approximate Implicit Integration for Efficiency
 
+#### Lab 06 - Harmonic Oscillation Model
+
+[[Lab 06 - Harmonic Oscillation Model|2018MassSpringLab6ApproxImplicit]] - Force integration with Harmonic Oscillation Model for Stability
+
 ### 대학원 수업
 
 수업의 목표: 실시간 환경에서의 스프링 모델 시뮬레이션
