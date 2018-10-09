@@ -34,6 +34,11 @@
 
 [[Lab 06 - Harmonic Oscillation Model|2018MassSpringLab6Harmonic]] - Force integration with Harmonic Oscillation Model for Stability
 
+
+#### Lab 07 - Hybrid Method
+
+[[Lab 07 - Hybrid Method|2018MassSpringLab7Hybrid]] - Hybrid method for better stability
+
 ### 대학원 수업
 
 수업의 목표: 실시간 환경에서의 스프링 모델 시뮬레이션
