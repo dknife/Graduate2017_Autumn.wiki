@@ -221,8 +221,10 @@ class ClothObject :
             for e in range(len(self.springs)):
                 i, j = self.springs[e][0], self.springs[e][1]
                 OffDiag = -(dt**2) * self.Jij[e]
-                error[i] = error[i] + OffDiag.dot(0.5 * dVel[j * 3:j * 3 + 3] + 0.5 * Minv[j].dot(phi[j]))
-                error[j] = error[j] + OffDiag.dot(0.5 * dVel[i * 3:i * 3 + 3] + 0.5 * Minv[i].dot(phi[i]))
+                error[i] = error[i] + OffDiag.dot(
+                                0.5 * dVel[j * 3:j * 3 + 3] + 0.5 * Minv[j].dot(phi[j]))
+                error[j] = error[j] + OffDiag.dot(
+                                0.5 * dVel[i * 3:i * 3 + 3] + 0.5 * Minv[i].dot(phi[i]))
             for i in range(self.totalNumberOfParticles):
                 dVel[i * 3:i * 3 + 3] = Minv[i].dot(0.5 * (b[i] + phi[i]) - error[i])
 
