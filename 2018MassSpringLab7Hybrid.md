@@ -7,7 +7,7 @@ from OpenGL.GLU import *
 import numpy as np
 import math
 
-################### new functions for Lab 4 ################
+################### new functions for Lab 4,5,7 ################
 def convertLongVector(x) :
     # concatenate all 3-d vectors stored in array x
     # to create a large vector longX
@@ -62,6 +62,14 @@ class ClothObject :
         self.numXSprings = (self.nW - 1) * self.nH
         self.numZSprings = (self.nH - 1) * self.nW
         self.numDiagonalSprings = (self.nW - 1) * (self.nH - 1)
+
+        ################### new data for Lab 5, 7 ################
+        # data for force derivative
+        # diagonal 3x3 submatrices of dJ/dx
+        self.Jii = np.zeros(shape=(self.totalNumberOfParticles, 3, 3))
+        # off-diagonal non-zero 3x3 submatrices of dJ/dx
+        self.Jij = np.zeros(shape=(len(self.springs), 3, 3))
+        #############################################################
 
         self.resetMassSpring()
 
@@ -129,7 +137,7 @@ class ClothObject :
             self.force[idx0] = self.force[idx0] + f
             self.force[idx1] = self.force[idx1] - f
 
-    ################### new function for Lab 6 ################
+    ################### new function for Lab 6, 7 ################
     def computePhi(self,dt):
         phi = np.zeros(shape=(self.totalNumberOfParticles,3), dtype=np.float64)
 
@@ -164,8 +172,7 @@ class ClothObject :
             sh, ch = math.sin(omega * dt), math.cos(omega * dt)
 
             phi_ij = coeff * Et * (
-                st * (Eh * (alpha * ch - omega * sh) - alpha) + 
-                ct * (Eh * (alpha * sh + omega * ch) - omega));
+                st * (Eh * (alpha * ch - omega * sh) - alpha) + ct * (Eh * (alpha * sh + omega * ch) - omega));
 
             phi[i] += (phi_ij * mj/(mi+mj)) * xjiHat
             phi[j] -= (phi_ij * mi/(mi+mj)) * xjiHat
@@ -173,13 +180,51 @@ class ClothObject :
         return phi
 
 
-    def integrateHarmonicOscillation(self, dt) :
+    ################### new function for Lab 7 ################
+    def integrateHybrid(self, dt) :
 
-        dVel = np.zeros(shape=(self.totalNumberOfParticles * 3), dtype=np.float64)
+        Mii = np.zeros(shape=(self.totalNumberOfParticles, 3, 3))
+        Minv = np.zeros(shape=(self.totalNumberOfParticles, 3, 3))
+        b = np.zeros(shape=(self.totalNumberOfParticles, 3), dtype=np.float64)
+        error = np.zeros(shape=(self.totalNumberOfParticles, 3), dtype=np.float64)
+        dVel = np.zeros(shape=(self.totalNumberOfParticles*3), dtype=np.float64)
+
+        for i in range(0, self.totalNumberOfParticles) :
+            Mii[i] = self.mass[i] * np.identity(3)
+            self.Jii[i] = np.array([0,0,0])
+        # compute force derivative
+        for e in range(0, len(self.springs)):
+            i, j = self.springs[e][0], self.springs[e][1]
+            xji = self.verts[j] - self.verts[i]
+            lt = np.linalg.norm(xji)
+            self.Jij[e] = self.stiffness * (((lt - self.l0[e]) / lt) * np.identity(3) +
+                                     (self.l0[e] / (lt ** 3.0)) * np.outer(xji, xji))
+            self.Jii[i], self.Jii[j] = self.Jii[i] - self.Jij[e], self.Jii[j] - self.Jij[e]
+
+        for i in range(0, self.totalNumberOfParticles):
+            b[i] = self.force[i] * dt + (dt**2)*self.Jii[i].dot(self.velocity[i])
+
+        for e in range(len(self.springs)):
+            i, j = self.springs[e][0], self.springs[e][1]
+            b[i] = b[i] + (dt**2) * self.Jij[e].dot(self.velocity[j])
+            b[j] = b[j] + (dt**2) * self.Jij[e].dot(self.velocity[i])
+
         phi = self.computePhi(dt)
 
         for i in range(self.totalNumberOfParticles):
-            dVel[i * 3:i * 3 + 3] = phi[i] / self.mass[i]
+            Minv[i] = np.linalg.inv(Mii[i] - (dt**2) * self.Jii[i])
+            dVel[i * 3:i * 3 + 3] = Minv[i].dot(1.0*b[i] + 0.5*phi[i])
+
+        for iteration in range(3):
+            for i in range(self.totalNumberOfParticles):
+                error[i] = np.array([0.0, 0.0, 0.0])
+            for e in range(len(self.springs)):
+                i, j = self.springs[e][0], self.springs[e][1]
+                OffDiag = -(dt**2) * self.Jij[e]
+                error[i] = error[i] + OffDiag.dot(0.5 * dVel[j * 3:j * 3 + 3] + 0.5 * Minv[j].dot(phi[j]))
+                error[j] = error[j] + OffDiag.dot(0.5 * dVel[i * 3:i * 3 + 3] + 0.5 * Minv[i].dot(phi[i]))
+            for i in range(self.totalNumberOfParticles):
+                dVel[i * 3:i * 3 + 3] = Minv[i].dot(0.5 * (b[i] + phi[i]) - error[i])
 
         return dVel
     #############################################################
@@ -189,8 +234,8 @@ class ClothObject :
         gravity = np.array([0.0, -9.8, 0.0])
         self.computeForce()
 
-        ################### new function call for Lab 6 ################
-        dVel = self.integrateHarmonicOscillation(dt)
+        ################### new function call for Lab 7 ################
+        dVel = self.integrateHybrid(dt)
         #############################################################
 
         gravity = np.array([0.0, -9.8, 0.0])
@@ -199,6 +244,8 @@ class ClothObject :
                 self.velocity[i] = self.velocity[i] + dVel[i*3:i*3+3] + gravity*dt
                 self.verts[i] = self.verts[i] + self.velocity[i]*dt
                 #### Simple Euler method for gravity simulation
+
+
 
 ```
 
