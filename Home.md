@@ -32,7 +32,7 @@
 
 #### Lab 06 - Harmonic Oscillation Model
 
-[[Lab 06 - Harmonic Oscillation Model|2018MassSpringLab6ApproxImplicit]] - Force integration with Harmonic Oscillation Model for Stability
+[[Lab 06 - Harmonic Oscillation Model|2018MassSpringLab6Harmonic]] - Force integration with Harmonic Oscillation Model for Stability
 
 ### 대학원 수업
 
